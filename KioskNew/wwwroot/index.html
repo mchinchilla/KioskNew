@@ -29,11 +29,18 @@
             }
         }
     </script>
+    <script>
+        // Optional runtime background config provider
+        // Host app can override window.getKioskBgConfig to return a config object.
+        // Default returns null (use component defaults).
+        window.getKioskBgConfig = window.getKioskBgConfig || (function(){ return null; });
+    </script>
     <link rel="stylesheet" href="KioskNew.styles.css" />
+    <link rel="stylesheet" href="touch.css" />
     <link rel="icon" href="data:,">
 </head>
 
-<body>
+<body oncontextmenu="return false;">
     <div class="fixed inset-0 -z-10 bg-gradient-to-br from-slate-50 via-white to-slate-100"></div>
     <div class="status-bar-safe-area"></div>
 

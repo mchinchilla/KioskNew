@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Components.WebView.Maui;
 
 namespace KioskNew
 {
@@ -15,6 +16,8 @@ namespace KioskNew
                 });
 
             builder.Services.AddMauiBlazorWebView();
+
+            // Platform-specific kiosk tweaks are applied in MainPage.xaml.cs where the actual instance exists.
 
 #if DEBUG
     		builder.Services.AddBlazorWebViewDeveloperTools();
