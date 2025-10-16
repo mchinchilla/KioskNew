@@ -32,8 +32,17 @@
     <script>
         // Optional runtime background config provider
         // Host app can override window.getKioskBgConfig to return a config object.
-        // Default returns null (use component defaults).
-        window.getKioskBgConfig = window.getKioskBgConfig || (function(){ return null; });
+        // Provide a default sample bank-friendly background image; change or disable as needed.
+        window.getKioskBgConfig = window.getKioskBgConfig || (function(){
+            return {
+                enabled: true,
+                type: 'image',
+                imageUrl: '/backgrounds/bank-hero.svg',
+                opacity: 1.0,
+                blur: 0,
+                overlay: 'light'
+            };
+        });
     </script>
     <link rel="stylesheet" href="KioskNew.styles.css" />
     <link rel="stylesheet" href="touch.css" />

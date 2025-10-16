@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Abstract, bank-friendly hero background. Original art, safe to use. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-label="Bank Background">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fbff"/>
+      <stop offset="100%" stop-color="#eef4ff"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.15" cy="0.1" r="0.6">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.95" cy="0.2" r="0.7">
+      <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#bfdbfe" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur10"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+
+  <!-- Base background -->
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+
+  <!-- Subtle radial glows -->
+  <rect width="1920" height="1080" fill="url(#glow1)"/>
+  <rect width="1920" height="1080" fill="url(#glow2)"/>
+
+  <!-- Soft diagonal wave shapes -->
+  <g filter="url(#blur10)">
+    <path d="M-200 740 C 280 620, 420 980, 980 860 C 1420 770, 1480 560, 2140 580 L 2140 1180 L -200 1180 Z" fill="url(#wave)"/>
+    <path d="M-200 420 C 300 360, 520 560, 1060 500 C 1460 455, 1620 300, 2140 320 L 2140 0 L -200 0 Z" fill="url(#accent)"/>
+  </g>
+
+  <!-- Faint grid hint for professionalism -->
+  <g opacity="0.06" stroke="#0f172a" stroke-width="1">
+    <path d="M0 200H1920M0 400H1920M0 600H1920M0 800H1920" />
+    <path d="M240 0V1080M480 0V1080M720 0V1080M960 0V1080M1200 0V1080M1440 0V1080M1680 0V1080" />
+  </g>
+</svg>
