@@ -1,61 +1,88 @@
 # KioskNew
 
-Modern .NET MAUI + Blazor kiosk app for banking queue ticket generation.
+A .NET MAUI multi-platform kiosk-style app. Targets Android, iOS, macOS (Catalyst), and Windows.
+
+## Overview
+- Modern card-based Home screen.
+- Configurable background (image/gradient/overlay).
+- On-screen numeric pad for entering National ID/DNI/License in the format `XXXX-XXXX-XXXXX`.
 
 ## Features
-- Tailwind UI via CDN for rapid styling
-- Card-based, touch-friendly menu and command buttons
-- Inline SVG icons (no external dependencies)
-- Optional configurable background (gradient or image)
-- Kiosk hardening (Release builds):
-  - Android: immersive full-screen, keep screen on, secure window (no screenshots), back button disabled
-  - Windows: full-screen presenter
-- Developer-friendly (Debug builds):
-  - Android: no forced immersive/fullscreen
-  - Windows: normal window `1280x800`
-- Scrollbars hidden in WebView and CSS for kiosk look
+- Numeric Pad component: `Components/Controls/NumericPad.razor`
+  - Rounded circular numeric buttons in a 3x4 grid.
+  - Vertical `OK` button spans all 4 rows (true rowspan effect) to the right.
+  - Masked display `XXXX-XXXX-XXXXX` (stored value is digits only).
+  - Placeholder: `0801-1990-00590` (configurable).
+  - Two-way bindable `Value` and `OnSubmit` callback.
+  - Small, compact layout with tight spacing; responsive sizes for tablet/desktop.
 
-## Project structure
-- `KioskNew/Components/Pages/Home.razor` – main UI (cards, menu, background)
-- `KioskNew/wwwroot/index.html` – host page, Tailwind, background config hook
-- `KioskNew/wwwroot/touch.css` – touch/scrollbar tweaks
-- `KioskNew/Platforms/Android/MainActivity.cs` – kiosk flags for Android (Release only)
-- `KioskNew/App.xaml.cs` – window sizing/full-screen on Windows
-- `KioskNew/MainPage.xaml(.cs)` – BlazorWebView instance hardening per platform
-- `KioskNew/wwwroot/logo-wide.svg`, `KioskNew/wwwroot/logo.svg` – sample logos
-- `KioskNew/wwwroot/backgrounds/bank-hero.svg` – sample background image (SVG)
+## Usage
+The numeric pad is already integrated into the Home page.
 
-## Background configuration
-`Home.razor` reads background options from `window.getKioskBgConfig()` at startup. A default sample is provided in `wwwroot/index.html`.
+- Component file: `KioskNew/Components/Controls/NumericPad.razor`
+- Usage in `Home.razor`:
 
-Example override (edit `wwwroot/index.html`):
-
-```html
-<script>
-  window.getKioskBgConfig = () => ({
-    enabled: true,
-    type: 'image', // 'gradient' | 'image' | 'none'
-    imageUrl: '/backgrounds/bank-hero.svg',
-    opacity: 1.0,
-    blur: 0,
-    overlay: 'light' // 'none' | 'light' | 'dark'
-  });
-  // Or disable with: () => ({ enabled: false })
-</script>
+```razor
+<NumericPad Value="_enteredId"
+            ValueChanged="(v => _enteredId = v)"
+            OnSubmit="SubmitIdAsync"
+            Label="Enter your ID"
+            Placeholder="0801-1990-00590"
+            SubmitText="OK" />
 ```
 
-## Logos
-- Header uses `logo-wide.svg`. Replace with your brand asset at the same path, or adjust the `<picture>` in `Home.razor`.
+- Handle submit in `Home.razor`:
 
-## Touch and scrollbars
-- `wwwroot/touch.css` enlarges touch targets and hides scrollbars globally. In development you can comment out the global `overflow: hidden` and scrollbar rules.
+```csharp
+private async Task SubmitIdAsync(string value)
+{
+    _enteredId = value; // raw digits
+    await IssueTicket($"id:{FormattedId}"); // formatted value used in ticketing
+}
+```
 
-## Build and run
-- Requirements: .NET 10 SDK, MAUI workload installed
-- Run on any platform supported by MAUI (Android, iOS, macOS (Catalyst), Windows)
-- Debug builds: normal window on Windows, no immersive mode on Android
-- Release builds: full-screen kiosk
+## Customization
+`NumericPad` parameters:
+- `Value` (string): Raw digits (no dashes). Use with `ValueChanged` for two-way binding.
+- `OnSubmit` (EventCallback<string>): Invoked with raw digits when complete (13 digits).
+- `Label` (string): Caption above the display.
+- `Placeholder` (string): Placeholder shown when empty (default `0801-1990-00590`).
+- `ShowSubmit` (bool): Show/hide the `OK` button.
+- `SubmitText` (string): Text of the `OK` button.
+
+Styling:
+- Tailwind utility classes are used for layout/spacing/rounded corners. Adjust sizes or spacings by tweaking classes in `NumericPad.razor`.
+
+## Build and Run
+Prerequisites:
+- .NET 10 SDK (Preview) with .NET MAUI workloads installed.
+- Platform-specific tooling (Android SDKs, Xcode, Windows SDK) as needed.
+
+Common steps:
+1. Restore dependencies
+2. Select target framework (e.g., `net10.0-android`) and deploy from your IDE
+
+Example CLI (optional):
+```bash
+# Restore
+dotnet restore
+# Android
+dotnet build KioskNew/KioskNew.csproj -f net10.0-android
+# Windows
+dotnet build KioskNew/KioskNew.csproj -f net10.0-windows10.0.19041.0
+```
+
+## Project Structure
+- `KioskNew/Components/Pages/Home.razor` – Home screen with side-by-side numeric pad and card deck
+- `KioskNew/Components/Controls/NumericPad.razor` – Reusable numeric keypad component
+- `KioskNew/Components/_Imports.razor` – Component usings
 
 ## Notes
-- Tailwind is included via CDN for simplicity. For offline/production builds, consider a local Tailwind build with purging.
-- Ticket printing is stubbed in `IssueTicket` in `Home.razor`. Integrate with your queue/print service.
+- The `OK` button occupies the full right column and the full height of the keypad (4 rows).
+- The display input is read-only and uses a placeholder to guide users.
+
+## Contributing
+Pull requests are welcome. Please open an issue to discuss changes.
+
+## License
+MIT (or your preferred license).
