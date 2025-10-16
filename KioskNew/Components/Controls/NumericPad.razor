@@ -1,0 +1,125 @@
+@inherits ComponentBase
+
+<div class="inline-flex items-start gap-4 rounded-2xl bg-white/80 backdrop-blur p-4 shadow ring-1 ring-black/5">
+    <div class="flex-1 min-w-[220px]">
+        @if (!string.IsNullOrWhiteSpace(Label))
+        {
+            <label class="block text-xs md:text-sm text-slate-500 mb-1">@Label</label>
+        }
+        <div class="rounded-xl ring-1 ring-black/10 bg-white px-3 py-2 md:px-4 md:py-3 font-mono tracking-widest text-xl md:text-2xl select-none">
+            @Formatted
+        </div>
+
+        @if (ShowSubmit)
+        {
+            <button class="mt-3 inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-white shadow hover:shadow-md hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    disabled="@(!IsComplete)"
+                    @onclick="SubmitAsync">
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                <span>@SubmitText</span>
+            </button>
+        }
+    </div>
+
+    <div class="grid grid-cols-3 gap-2">
+        @foreach (var d in _digits)
+        {
+            <button class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-slate-700 text-lg md:text-xl font-semibold ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+                    @onclick="(() => Append(d))">@d</button>
+        }
+
+        <button class="col-span-1 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+                title="Backspace" @onclick="Backspace">
+            <svg class="w-6 h-6 mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l5-5h12a2 2 0 012 2v6a2 2 0 01-2 2H8l-5-5zm7-3l4 4m0 0l-4 4m4-4H9"/></svg>
+        </button>
+
+        <button class="col-span-1 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-slate-700 text-lg md:text-xl font-semibold ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+                @onclick="(() => Append('0'))">0</button>
+
+        <button class="col-span-1 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+                title="Clear" @onclick="Clear">
+            <svg class="w-6 h-6 mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6l1 12a2 2 0 002 2h2a2 2 0 002-2l1-12M10 6V4a2 2 0 012-2h0a2 2 0 012 2v2M10 11v6M14 11v6"/></svg>
+        </button>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] _digits = new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+
+    [Parameter]
+    public string Value { get; set; } = string.Empty; // raw digits (no dashes)
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSubmit { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "Enter ID (XXXX-XXXX-XXXXX)";
+
+    [Parameter]
+    public bool ShowSubmit { get; set; } = true;
+
+    [Parameter]
+    public string SubmitText { get; set; } = "Continue";
+
+    private const int MaxDigits = 13; // 4-4-5
+
+    private bool IsComplete => (Value?.Length ?? 0) == MaxDigits;
+
+    private string Formatted => FormatDigits(Value ?? string.Empty);
+
+    private static string DigitsOnly(string s)
+        => new string((s ?? string.Empty).Where(char.IsDigit).ToArray());
+
+    private static string FormatDigits(string digits)
+    {
+        var raw = DigitsOnly(digits);
+        if (raw.Length > MaxDigits)
+            raw = raw.Substring(0, MaxDigits);
+
+        // 4-4-5 grouping
+        var parts = new List<string>();
+        int idx = 0;
+        int[] sizes = { 4, 4, 5 };
+        foreach (var size in sizes)
+        {
+            if (idx >= raw.Length) break;
+            var take = Math.Min(size, raw.Length - idx);
+            parts.Add(raw.Substring(idx, take));
+            idx += take;
+        }
+        return string.Join('-', parts);
+    }
+
+    private async Task UpdateValueAsync(string newValue)
+    {
+        var raw = DigitsOnly(newValue);
+        if (raw.Length > MaxDigits)
+            raw = raw[..MaxDigits];
+        Value = raw;
+        if (ValueChanged.HasDelegate)
+            await ValueChanged.InvokeAsync(Value);
+    }
+
+    private Task Append(string d)
+        => UpdateValueAsync((Value ?? string.Empty) + d);
+
+    private Task Append(char d)
+        => UpdateValueAsync((Value ?? string.Empty) + d);
+
+    private Task Backspace()
+        => UpdateValueAsync(string.IsNullOrEmpty(Value) ? string.Empty : Value[..^1]);
+
+    private Task Clear()
+        => UpdateValueAsync(string.Empty);
+
+    private async Task SubmitAsync()
+    {
+        if (IsComplete && OnSubmit.HasDelegate)
+        {
+            await OnSubmit.InvokeAsync(Value);
+        }
+    }
+}

@@ -108,6 +108,24 @@
     };
 }
 
+@code {
+    private string _enteredId = string.Empty; // raw digits
+
+    private string FormattedId => string.Join('-',
+        new[]
+        {
+            _enteredId.Length >= 1 ? _enteredId.Substring(0, Math.Min(4, _enteredId.Length)) : string.Empty,
+            _enteredId.Length > 4 ? _enteredId.Substring(4, Math.Min(4, _enteredId.Length - 4)) : string.Empty,
+            _enteredId.Length > 8 ? _enteredId.Substring(8, Math.Min(5, _enteredId.Length - 8)) : string.Empty
+        }.Where(s => !string.IsNullOrEmpty(s)));
+
+    private async Task SubmitIdAsync(string value)
+    {
+        _enteredId = value;
+        await IssueTicket($"id:{FormattedId}");
+    }
+}
+
 @if (_bg.Enabled)
 {
     if (_bg.Type?.ToLowerInvariant() == "image" && !string.IsNullOrWhiteSpace(_bg.ImageUrl))
@@ -160,73 +178,80 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-        @if (currentParentKey is null)
-        {
-            @foreach (var item in TopLevel)
-            {
-                <button class="group relative overflow-hidden rounded-2xl bg-white/80 backdrop-blur p-5 md:p-6 text-left shadow ring-1 ring-black/5 hover:shadow-xl hover:-translate-y-0.5 transition focus:outline-none focus:ring-2 focus:ring-primary-400"
-                        @onclick="() => OpenMenu(item.Key)">
-                    <div class="absolute inset-0 bg-gradient-to-br from-primary-50/80 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
-                    <div class="flex items-start gap-4 relative">
-                        <div class="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100">
-                            @Icon(item.Icon)
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-lg md:text-xl font-semibold tracking-tight">@item.Title</div>
-                            <div class="text-slate-500 text-sm md:text-base">@item.Description</div>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex items-center gap-2 text-primary-600 font-medium">
-                        <span>Continue</span>
-                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                    </div>
-                </button>
-            }
+    <div class="lg:grid lg:grid-cols-5 lg:gap-6">
+        <div class="mb-6 lg:mb-0 lg:col-span-2">
+            <NumericPad Value="_enteredId" ValueChanged="(v => _enteredId = v)" OnSubmit="SubmitIdAsync" Label="Enter your ID" />
+        </div>
+        <div class="lg:col-span-3">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 md:gap-6">
+                @if (currentParentKey is null)
+                {
+                    @foreach (var item in TopLevel)
+                    {
+                        <button class="group relative overflow-hidden rounded-2xl bg-white/80 backdrop-blur p-5 md:p-6 text-left shadow ring-1 ring-black/5 hover:shadow-xl hover:-translate-y-0.5 transition focus:outline-none focus:ring-2 focus:ring-primary-400"
+                                @onclick="() => OpenMenu(item.Key)">
+                            <div class="absolute inset-0 bg-gradient-to-br from-primary-50/80 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+                            <div class="flex items-start gap-4 relative">
+                                <div class="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100">
+                                    @Icon(item.Icon)
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-lg md:text-xl font-semibold tracking-tight">@item.Title</div>
+                                    <div class="text-slate-500 text-sm md:text-base">@item.Description</div>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center gap-2 text-primary-600 font-medium">
+                                <span>Continue</span>
+                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </div>
+                        </button>
+                    }
 
-            @foreach (var cmd in Commands)
-            {
-                <button class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 p-5 md:p-6 text-left shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition focus:outline-none focus:ring-2 focus:ring-primary-300"
-                        @onclick="() => IssueTicket(cmd.Key)">
-                    <div class="absolute inset-0 opacity-[0.07] bg-[radial-gradient(ellipse_at_top_left,white,transparent_50%)]"></div>
-                    <div class="flex items-start gap-4 text-white relative">
-                        <div class="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
-                            @Icon(cmd.Icon)
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-lg md:text-xl font-semibold tracking-tight">@cmd.Title</div>
-                            <div class="text-white/80 text-sm md:text-base">@cmd.Description</div>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex items-center gap-2 text-white/90 font-medium">
-                        <span>Print Ticket</span>
-                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h10M7 16h6"/></svg>
-                    </div>
-                </button>
-            }
-        }
-        else
-        {
-            @foreach (var child in Children(currentParentKey))
-            {
-                <button class="group relative overflow-hidden rounded-2xl bg-white/80 backdrop-blur p-5 md:p-6 text-left shadow ring-1 ring-black/5 hover:shadow-xl hover:-translate-y-0.5 transition focus:outline-none focus:ring-2 focus:ring-primary-400"
-                        @onclick="() => IssueTicket(child.Key)">
-                    <div class="absolute inset-0 bg-gradient-to-br from-primary-50/80 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
-                    <div class="flex items-start gap-4 relative">
-                        <div class="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100">
-                            @Icon(child.Icon)
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-lg md:text-xl font-semibold tracking-tight">@child.Title</div>
-                            <div class="text-slate-500 text-sm md:text-base">@child.Description</div>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex items-center gap-2 text-primary-600 font-medium">
-                        <span>Select</span>
-                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                    </div>
-                </button>
-            }
-        }
+                    @foreach (var cmd in Commands)
+                    {
+                        <button class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 p-5 md:p-6 text-left shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition focus:outline-none focus:ring-2 focus:ring-primary-300"
+                                @onclick="() => IssueTicket(cmd.Key)">
+                            <div class="absolute inset-0 opacity-[0.07] bg-[radial-gradient(ellipse_at_top_left,white,transparent_50%)]"></div>
+                            <div class="flex items-start gap-4 text-white relative">
+                                <div class="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+                                    @Icon(cmd.Icon)
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-lg md:text-xl font-semibold tracking-tight">@cmd.Title</div>
+                                    <div class="text-white/80 text-sm md:text-base">@cmd.Description</div>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center gap-2 text-white/90 font-medium">
+                                <span>Print Ticket</span>
+                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h10M7 16h6"/></svg>
+                            </div>
+                        </button>
+                    }
+                }
+                else
+                {
+                    @foreach (var child in Children(currentParentKey))
+                    {
+                        <button class="group relative overflow-hidden rounded-2xl bg-white/80 backdrop-blur p-5 md:p-6 text-left shadow ring-1 ring-black/5 hover:shadow-xl hover:-translate-y-0.5 transition focus:outline-none focus:ring-2 focus:ring-primary-400"
+                                @onclick="() => IssueTicket(child.Key)">
+                            <div class="absolute inset-0 bg-gradient-to-br from-primary-50/80 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+                            <div class="flex items-start gap-4 relative">
+                                <div class="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100">
+                                    @Icon(child.Icon)
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-lg md:text-xl font-semibold tracking-tight">@child.Title</div>
+                                    <div class="text-slate-500 text-sm md:text-base">@child.Description</div>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center gap-2 text-primary-600 font-medium">
+                                <span>Select</span>
+                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </div>
+                        </button>
+                    }
+                }
+            </div>
+        </div>
     </div>
 </div>
