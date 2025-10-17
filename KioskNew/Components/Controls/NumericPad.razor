@@ -1,6 +1,6 @@
 @inherits ComponentBase
 
-<div class="rounded-2xl bg-white/80 backdrop-blur p-3 shadow ring-1 ring-black/5 w-full max-w-[350px] mx-auto">
+<div class="rounded-2xl bg-white/80 backdrop-blur p-3 shadow ring-1 ring-black/5 w-full max-w-[350px] mx-auto overflow-hidden">
     @if (!string.IsNullOrWhiteSpace(Label))
     {
         <label class="block text-xs md:text-sm text-slate-500 mb-1">@Label</label>
@@ -15,25 +15,30 @@
                onfocus="this.blur()" />
     </div>
 
-    <div class="mt-3 grid grid-cols-[auto_auto_auto_auto] grid-rows-4 gap-1 items-stretch">
-        <div class="col-span-3 row-span-4 grid grid-cols-3 gap-1">
+    <div class="mt-3 grid grid-cols-[1fr_1fr_1fr_auto] grid-rows-4 gap-[4px] items-stretch">
+        <div class="col-span-3 row-span-4 grid grid-cols-3 gap-[4px]">
             @foreach (var d in _digits)
             {
-                <button class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white text-slate-700 text-2xl font-semibold ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+                <button class="w-full aspect-square rounded-full bg-white text-slate-700 text-3xl font-semibold ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
                         @onclick="(() => Append(d))">@d</button>
             }
 
-            <button class="col-span-1 w-14 h-14 md:w-16 md:h-16 rounded-full bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+            <button class="col-span-1 w-full aspect-square rounded-full bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
                     title="Backspace" @onclick="Backspace">
-                <svg class="w-6 h-6 mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l5-5h12a2 2 0 012 2v6a2 2 0 01-2 2H8l-5-5zm7-3l4 4m0 0l-4 4m4-4H9"/></svg>
+                <svg class="w-7 h-7 md:w-9 md:h-9 mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l-3 4.5 3 4.5h10.5A2.25 2.25 0 0019.5 14.25V9.75A2.25 2.25 0 0017.25 7.5H6.75z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 9.75l3 3m0 0l-3 3m3-3H9"/>
+                </svg>
             </button>
 
-            <button class="col-span-1 w-14 h-14 md:w-16 md:h-16 rounded-full bg-white text-slate-700 text-2xl font-semibold ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+            <button class="col-span-1 w-full aspect-square rounded-full bg-white text-slate-700 text-3xl font-semibold ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
                     @onclick="(() => Append('0'))">0</button>
 
-            <button class="col-span-1 w-14 h-14 md:w-16 md:h-16 rounded-full bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
+            <button class="col-span-1 w-full aspect-square rounded-full bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50 shadow hover:shadow-md active:scale-95 transition"
                     title="Clear" @onclick="Clear">
-                <svg class="w-6 h-6 mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6l1 12a2 2 0 002 2h2a2 2 0 002-2l1-12M10 6V4a2 2 0 012-2h0a2 2 0 012 2v2M10 11v6M14 11v6"/></svg>
+                <svg class="w-7 h-7 md:w-9 md:h-9 mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.02.166m-1.02-.165L18.16 19.673A2.25 2.25 0 0115.916 21.75H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.338-.059.678-.114 1.02-.165m0 0A48.11 48.11 0 016.318 5.25m0 0L6.16 19.673A2.25 2.25 0 008.404 21.75h7.512a2.25 2.25 0 002.244-2.077L18.84 5.25M6.318 5.25a48.11 48.11 0 013.682-.397m0 0a48.667 48.667 0 014.0 0m-4.0 0V4.5A1.5 1.5 0 0111.5 3h1a1.5 1.5 0 011.5 1.5v.353"/>
+                </svg>
             </button>
         </div>
 
